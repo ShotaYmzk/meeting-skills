@@ -4,10 +4,10 @@
 
 | スキル | やること |
 |---|---|
-| `meeting-transcript-formatter` | Whisper などで作った雑な文字起こしを、話者分離・誤変換修正・フィラー除去した整形版と、議題別まとめ（先生の指摘・決定事項・TODO表）にする |
+| `meeting-transcript-formatter` | 録音ファイルを Whisper（large-v3）で文字起こしし、または Whisper などで作った雑な文字起こしを受け取って、話者分離・誤変換修正・フィラー除去した整形版と、議題別まとめ（先生の指摘・決定事項・TODO表）にする |
 | `meeting-task-prompt-generator` | 確認済みの議事録を Notion のデータベースに登録し、TODO を棚卸しして、Claude Code の `/goal` に貼れる実行プロンプト1本にまとめる |
 
-使う順番: 録音 → 文字起こし → **formatter** で議事録にする → 自分で確認・修正 → **task-prompt-generator** で Notion 登録とプロンプト作成 → Claude Code に貼って実行。
+使う順番: 録音 → **formatter** に音声ファイルを渡す（Whisper での文字起こしも自動）→ 議事録になる → 自分で確認・修正 → **task-prompt-generator** で Notion 登録とプロンプト作成 → Claude Code に貼って実行。
 
 ## 入れ方
 
@@ -21,6 +21,18 @@ cp -R meeting-skills/meeting-transcript-formatter meeting-skills/meeting-task-pr
 
 ### claude.ai（Web / アプリ）
 各フォルダを zip にして、設定 → Capabilities（機能）→ Skills からアップロードする。
+
+## Whisper（文字起こし）について
+
+録音ファイル（m4a / mp3 / wav / mp4 など）を渡すと、formatter が環境に合わせて Whisper を入れて文字起こしする。
+
+- Apple Silicon の Mac: mlx-whisper（arm64 版の Python が必要）
+- NVIDIA GPU: faster-whisper（CUDA）
+- それ以外: faster-whisper（CPU。遅い）
+
+モデルは精度優先で `large-v3`（初回に約3GBダウンロード）。手で動かす手順は
+`meeting-transcript-formatter/references/whisper.md`、スクリプトは `meeting-transcript-formatter/scripts/transcribe.py`。
+claude.ai の Web 版ではダウンロードできないことがあるので、そのときは自分の PC で文字起こしして結果を貼る。
 
 ## 使う前に自分用に書き換えるところ
 
